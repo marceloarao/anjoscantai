@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UM NATAL INESQUECÍVEL</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #2a0404;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Fundo (vídeo MP4 ou imagem JPG/PNG/GIF) */
+        #bg-media {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center center;
+            z-index: -1;
+            background-color: #2a0404;
+            display: none; /* mostrado via JS quando o arquivo existir */
+        }
+
+        .container {
+            position: absolute;
+            top: 50%;
+            right: 5%;
+            transform: translateY(-50%);
+            width: 100%;
+            max-width: 340px;
+            padding: 10px;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        .container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .container::-webkit-scrollbar-thumb {
+            background-color: #2F9D97;
+            border-radius: 10px;
+        }
+
+        .seletor {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            border: 2px solid #2F9D97;
+            font-family: "Anton", sans-serif;
+            font-size: 16px;
+            color: #2F9D97;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232F9D97' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .seletor:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-abrir {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            background-color: #2F9D97;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: "Anton", sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: 0.3s;
+        }
+
+        .btn-abrir:hover:not(:disabled) {
+            background-color: #E6C08A;
+            color: #fff;
+            transform: scale(1.02);
+        }
+
+        .btn-abrir:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .label-seletor {
+            display: block;
+            color: #fff;
+            font-family: "Anton", sans-serif;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .status-msg {
+            color: #E6C08A;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            min-height: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background-color: #2F9D97;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        audio {
+            width: 100%;
+            margin-bottom: 15px;
+            outline: none;
+            flex-shrink: 0;
+        }
+
+        #pdf-container {
+            width: 100%;
+            flex-grow: 1;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #525659;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #pdf-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            margin-bottom: 15px;
+        }
+
+        /* Visualizador de PDF em tela cheia dentro do modal */
+        #pdf-container iframe,
+        #pdf-container embed {
+            width: 100%;
+            height: 100%;
+            min-height: 70vh;
+            border: none;
+            border-radius: 4px;
+            background: #fff;
+        }
+
+        #no-pdf-message {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 18px;
+            color: #ccc;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                overflow: auto;
+            }
+            #bg-media {
+                object-position: center top;
+            }
+            .container {
+                position: relative;
+                top: auto;
+                right: auto;
+                transform: none;
+                margin: 55vh auto 20px auto;
+                max-width: 90%;
+            }
+            .modal-body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Fundo: o script abaixo detecta automaticamente fundo.mp4 / fundo.gif / fundo.jpg / fundo.png -->
+    <!-- O elemento será criado dinamicamente (video ou img) -->
+
+    <div class="container">
+        <label class="label-seletor" for="seletor-musica">1. Selecione a Música</label>
+        <select id="seletor-musica" class="seletor" disabled>
+            <option value="">Carregando músicas...</option>
+        </select>
+
+        <label class="label-seletor" for="seletor-versao">2. Selecione a Versão</label>
+        <select id="seletor-versao" class="seletor" disabled>
+            <option value="">-- Escolha a versão --</option>
+        </select>
+
+        <button id="btn-abrir" class="btn-abrir" disabled onclick="abrirModal()">
+            Abrir Áudio e Partitura
+        </button>
+
+        <div id="status-msg" class="status-msg"></div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Título da Música</h2>
+                <button class="close-btn" onclick="fecharModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <audio id="audio-player" controls>
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+
+                <div id="pdf-container"></div>
+                <div id="no-pdf-message">Partitura não disponível no momento.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /*
+         * CARREGAMENTO DINÂMICO
+         * ---------------------
+         * As músicas e versões NÃO ficam hardcoded.
+         * Elas vêm do arquivo musicas.json, gerado pelo script
+         * gerar_musicas.py a partir das pastas reais.
+         *
+         * Estrutura de pastas esperada (tudo na raiz):
+         *
+         *   Áudio Geral/
+         *     ├── 1 - Chegou o Natal.mp3
+         *     └── ...
+         *   Playback/  1Soprano/  Contralto/  Tenor/  Baixo/
+         *
+         *   Partituras/
+         *     ├── 1 - Chegou o Natal-1.jpg   (imagens)
+         *     ├── 1 - Chegou o Natal-2.jpg
+         *     └── 3 - Gloria.pdf            (ou PDF único)
+         *
+         *   musicas.json   ← gerado pelo script
+         *   fundo.mp4      ← fundo em loop
+         */
+
+        // Lista de músicas (preenchida dinamicamente)
+        let listaMusicas = [];
+
+        // Elementos do DOM
+        const seletorMusica = document.getElementById('seletor-musica');
+        const seletorVersao = document.getElementById('seletor-versao');
+        const btnAbrir = document.getElementById('btn-abrir');
+        const statusMsg = document.getElementById('status-msg');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const audioPlayer = document.getElementById('audio-player');
+        const pdfContainer = document.getElementById('pdf-container');
+        const noPdfMessage = document.getElementById('no-pdf-message');
+
+        // ============================================================
+        // CARREGA O JSON GERADO A PARTIR DAS PASTAS
+        // ============================================================
+        async function carregarMusicas() {
+            try {
+                statusMsg.textContent = "Carregando músicas...";
+
+                const resposta = await fetch('musicas.json', { cache: 'no-store' });
+                if (!resposta.ok) {
+                    throw new Error(`Arquivo musicas.json não encontrado (${resposta.status})`);
+                }
+
+                listaMusicas = await resposta.json();
+
+                if (!Array.isArray(listaMusicas) || listaMusicas.length === 0) {
+                    throw new Error("Nenhuma música encontrada no musicas.json");
+                }
+
+                popularSelectMusicas();
+                statusMsg.textContent = `${listaMusicas.length} música(s) carregada(s)`;
+                setTimeout(() => { statusMsg.textContent = ""; }, 3000);
+
+            } catch (erro) {
+                console.error(erro);
+                seletorMusica.innerHTML = '<option value="">Erro ao carregar</option>';
+                statusMsg.textContent = "Erro: execute gerar_musicas.py e coloque musicas.json na mesma pasta.";
+            }
+        }
+
+        // ============================================================
+        // PREENCHE O SELECT DE MÚSICAS (quantidade = pastas existentes)
+        // ============================================================
+        function popularSelectMusicas() {
+            seletorMusica.innerHTML = '<option value="">-- Escolha a música --</option>';
+
+            listaMusicas.forEach((musica, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;               // índice na lista
+                opt.textContent = musica.titulo;
+                seletorMusica.appendChild(opt);
+            });
+
+            seletorMusica.disabled = false;
+        }
+
+        // ============================================================
+        // PREENCHE O SELECT DE VERSÕES (quantidade = subpastas da música)
+        // ============================================================
+        function popularSelectVersoes(indexMusica) {
+            seletorVersao.innerHTML = '<option value="">-- Escolha a versão --</option>';
+            seletorVersao.disabled = true;
+            btnAbrir.disabled = true;
+
+            if (indexMusica === "" || indexMusica === null) return;
+
+            const musica = listaMusicas[indexMusica];
+            if (!musica || !musica.versoes) return;
+
+            musica.versoes.forEach((versao, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;                 // índice na lista de versões
+                opt.textContent = versao.nome;
+                seletorVersao.appendChild(opt);
+            });
+
+            seletorVersao.disabled = musica.versoes.length === 0;
+        }
+
+        // ============================================================
+        // EVENTOS DOS SELECTS
+        // ============================================================
+        seletorMusica.addEventListener('change', function () {
+            popularSelectVersoes(this.value);
+        });
+
+        seletorVersao.addEventListener('change', function () {
+            btnAbrir.disabled = this.value === "";
+        });
+
+        // ============================================================
+        // ABRIR / FECHAR MODAL
+        // ============================================================
+        function abrirModal() {
+            const idxMusica = seletorMusica.value;
+            const idxVersao = seletorVersao.value;
+
+            if (idxMusica === "" || idxVersao === "") {
+                alert("Selecione a música e a versão.");
+                return;
+            }
+
+            const musica = listaMusicas[idxMusica];
+            const versao = musica.versoes[idxVersao];
+
+            if (!musica || !versao) {
+                alert("Dados inválidos.");
+                return;
+            }
+
+            modalTitle.innerText = `${musica.titulo} (${versao.nome})`;
+
+            // Caminho do áudio: [versão]/[arquivo.mp3]  (pastas na raiz)
+            audioPlayer.src = `${versao.nome}/${versao.arquivo}`;
+
+            // Partituras (suporta imagens E PDF)
+            pdfContainer.innerHTML = '';
+            noPdfMessage.style.display = 'none';
+            pdfContainer.style.display = 'flex';
+
+            const tipo = musica.tipoPartitura || (musica.totalPaginas > 0 ? 'imagens' : 'nenhuma');
+
+            if (tipo === 'pdf' && musica.arquivoPdf) {
+                // Exibe o PDF dentro de um iframe
+                const iframe = document.createElement('iframe');
+                iframe.src = musica.arquivoPdf;
+                iframe.title = `Partitura de ${musica.titulo}`;
+                iframe.setAttribute('allowfullscreen', '');
+                pdfContainer.appendChild(iframe);
+
+            } else if (tipo === 'imagens' && musica.totalPaginas > 0) {
+                // Exibe as páginas como imagens (formato antigo)
+                for (let i = 1; i <= musica.totalPaginas; i++) {
+                    const img = document.createElement('img');
+                    img.src = `${musica.prefixoImagem}-${i}.jpg`;
+                    img.alt = `Página ${i} de ${musica.titulo}`;
+                    img.loading = "lazy";
+                    img.onerror = function () {
+                        if (this.src.endsWith('.jpg')) {
+                            this.src = `${musica.prefixoImagem}-${i}.png`;
+                        } else {
+                            this.style.display = 'none';
+                        }
+                    };
+                    pdfContainer.appendChild(img);
+                }
+
+            } else {
+                // Nenhuma partitura encontrada
+                pdfContainer.style.display = 'none';
+                noPdfMessage.style.display = 'block';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function fecharModal() {
+            modal.style.display = 'none';
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            pdfContainer.innerHTML = '';
+        }
+
+        window.onclick = function (event) {
+            if (event.target === modal) {
+                fecharModal();
+            }
+        };
+
+        // ============================================================
+        // FUNDO AUTOMÁTICO (MP4, GIF, JPG ou PNG)
+        // Procura, nesta ordem: fundo.mp4 → fundo.webm → fundo.gif →
+        //                       fundo.jpg → fundo.jpeg → fundo.png →
+        //                       tela.png → tela.jpg → tela.gif
+        // ============================================================
+        async function carregarFundo() {
+            const candidatos = [
+                { arquivo: 'fundo.mp4',  tipo: 'video' },
+                { arquivo: 'fundo.webm', tipo: 'video' },
+                { arquivo: 'fundo.gif',  tipo: 'imagem' },
+                { arquivo: 'fundo.jpg',  tipo: 'imagem' },
+                { arquivo: 'fundo.jpeg', tipo: 'imagem' },
+                { arquivo: 'fundo.png',  tipo: 'imagem' },
+                { arquivo: 'tela.png',   tipo: 'imagem' },
+                { arquivo: 'tela.jpg',   tipo: 'imagem' },
+                { arquivo: 'tela.gif',   tipo: 'imagem' },
+            ];
+
+            for (const item of candidatos) {
+                try {
+                    const resp = await fetch(item.arquivo, { method: 'HEAD', cache: 'no-store' });
+                    if (!resp.ok) continue;
+
+                    let el;
+                    if (item.tipo === 'video') {
+                        el = document.createElement('video');
+                        el.autoplay = true;
+                        el.muted = true;
+                        el.loop = true;
+                        el.playsInline = true;
+                        el.setAttribute('playsinline', '');
+                        const source = document.createElement('source');
+                        source.src = item.arquivo;
+                        source.type = item.arquivo.endsWith('.webm') ? 'video/webm' : 'video/mp4';
+                        el.appendChild(source);
+                        el.addEventListener('ended', () => {
+                            el.currentTime = 0;
+                            el.play();
+                        });
+                        el.play().catch(() => {});
+                    } else {
+                        el = document.createElement('img');
+                        el.src = item.arquivo;
+                        el.alt = '';
+                    }
+
+                    el.id = 'bg-media';
+                    el.style.display = 'block';
+                    document.body.insertBefore(el, document.body.firstChild);
+                    console.log('Fundo carregado:', item.arquivo);
+                    return;
+                } catch (e) {
+                    // arquivo não existe ou erro de rede → tenta o próximo
+                }
+            }
+            console.log('Nenhum arquivo de fundo encontrado (fundo.mp4 / fundo.jpg / etc.).');
+        }
+
+        // ============================================================
+        // INICIALIZAÇÃO
+        // ============================================================
+        carregarMusicas();
+        carregarFundo();
+    </script>
+
+</body>
+</html>
