@@ -3,10 +3,10 @@
     "id": "1 - Anjos Cantai",
     "titulo": "Anjos Cantai",
     "arquivo": "1 - Anjos Cantai.mp3",
-    "tipoPartitura": "pdf",
+    "tipoPartitura": "imagens",
     "prefixoImagem": "Partituras/1 - Anjos Cantai",
-    "totalPaginas": 0,
-    "arquivoPdf": "Partituras/1 - Anjos Cantai.pdf",
+    "totalPaginas": 1,
+    "arquivoPdf": null,
     "versoes": [
       {
         "nome": "Áudio Geral",
@@ -18,10 +18,10 @@
     "id": "2 - O Rei Vem Pra Salvar",
     "titulo": "O Rei Vem Pra Salvar",
     "arquivo": "2 - O Rei Vem Pra Salvar.mp3",
-    "tipoPartitura": "pdf",
+    "tipoPartitura": "imagens",
     "prefixoImagem": "Partituras/2 - O Rei Vem Pra Salvar",
-    "totalPaginas": 0,
-    "arquivoPdf": "Partituras/2 - O Rei Vem Pra Salvar.pdf",
+    "totalPaginas": 1,
+    "arquivoPdf": null,
     "versoes": [
       {
         "nome": "Áudio Geral",
@@ -33,10 +33,10 @@
     "id": "3 - Gloria",
     "titulo": "Gloria",
     "arquivo": "3 - Gloria.mp3",
-    "tipoPartitura": "pdf",
+    "tipoPartitura": "imagens",
     "prefixoImagem": "Partituras/3 - Gloria",
-    "totalPaginas": 0,
-    "arquivoPdf": "Partituras/3 - Gloria.pdf",
+    "totalPaginas": 1,
+    "arquivoPdf": null,
     "versoes": [
       {
         "nome": "Áudio Geral",
@@ -48,10 +48,10 @@
     "id": "4 - Seu Nome e Jesus",
     "titulo": "Seu Nome e Jesus",
     "arquivo": "4 - Seu Nome e Jesus.mp3",
-    "tipoPartitura": "pdf",
+    "tipoPartitura": "imagens",
     "prefixoImagem": "Partituras/4 - Seu Nome e Jesus",
-    "totalPaginas": 0,
-    "arquivoPdf": "Partituras/4 - Seu nome e Jesus.pdf",
+    "totalPaginas": 1,
+    "arquivoPdf": null,
     "versoes": [
       {
         "nome": "Áudio Geral",
@@ -63,10 +63,10 @@
     "id": "5 - Com os Anjos Pois Cantai",
     "titulo": "Com os Anjos Pois Cantai",
     "arquivo": "5 - Com os Anjos Pois Cantai.mp3",
-    "tipoPartitura": "pdf",
+    "tipoPartitura": "imagens",
     "prefixoImagem": "Partituras/5 - Com os Anjos Pois Cantai",
-    "totalPaginas": 0,
-    "arquivoPdf": "Partituras/5 - Com os Anjos Pois Cantai.pdf",
+    "totalPaginas": 1,
+    "arquivoPdf": null,
     "versoes": [
       {
         "nome": "Áudio Geral",
